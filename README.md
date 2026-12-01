@@ -2,7 +2,7 @@
 
 Společná pravidla guildy Lakehouse, ingest a Bronze pro semestrální projekt předmětu 4IT433 Data Engineering. Platí pro všechny týmy.
 
-Verze 1.0, 30. 11. 2026.
+Verze 1.1, 1. 12. 2026.
 
 ## Dokumenty
 
@@ -31,3 +31,4 @@ Změnu navrhne kdokoli jako Pull Request nebo issue v tomto repozitáři. O při
 | Verze | Datum | Co se změnilo |
 |---|---|---|
 | 1.0 | 30. 11. 2026 | První vydání. |
+| 1.1 | 1. 12. 2026 | Mimořádnosti a výluky: doporučeny kanály RSS i hlášení z Golemia (A4.6). Počty řádků z Fabric SQL jsou orientační (A2.1). Upřesnění u jízdních řádů (A5.1) a u přírůstkového načítání a nástroje Copy job (A3.1, B4.1, B5.1, B6.3). U pravidel A2.2, B3.5, B3.6 a B7.1 doplněno, co přidává guilda. |
