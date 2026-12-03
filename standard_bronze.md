@@ -132,9 +132,6 @@ Při převodu patří do `_ingested_at` čas původního načtení, pokud ho tý
 
 | Pojem | Význam |
 |---|---|
-| **Delta tabulka** | Formát, ve kterém jsou uložené všechny tabulky v lakehouse. |
-| **Silver** | Druhá vrstva dat. Data z bronze jsou v ní vyčištěná a propojená. |
-| **Běh** | Jedno spuštění Copy jobu, pipeline nebo notebooku. |
 | **Technický sloupec** | Sloupec, který nepochází ze zdroje. Přidává ho načítání a říká, odkud a kdy řádek přišel. |
 | **Copy job, pipeline, Python notebook** | Tři nástroje, které zadání pro načítání povoluje. Copy job kopíruje tabulky bez psaní kódu. Pipeline spouští kroky za sebou a jedním z nich může být aktivita Copy, která také kopíruje data. Notebook je vlastní kód v Pythonu bez Sparku, protože Spark zadání zakazuje. |
 | **Mapování sloupců** | Nastavení, které říká, který sloupec zdroje jde do kterého sloupce cíle a s jakým typem. |
@@ -231,7 +228,7 @@ U každého pravidla je jeho znění, vysvětlení a kapitola zadání nebo prez
 
 **Pravidlo (Musí).** U dat z API a ze souborů končí bronze uloženým souborem. Tabulky z něj musí mít jen jízdní řády GTFS, a to ze souborů `agency.txt`, `routes.txt`, `route_sub_agencies.txt` a `stops.txt`. U ostatních zdrojů je tabulka dobrovolná.
 
-**Vysvětlení.** Tabulky GTFS se jmenují `bronze_pid_gtfs_agency`, `bronze_pid_gtfs_routes`, `bronze_pid_gtfs_route_sub_agencies` a `bronze_pid_gtfs_stops`. Ostatní soubory GTFS, například `stop_times.txt` a `trips.txt`, zůstávají jen v uloženém archivu, odkud jde tabulku kdykoli doplnit bez nového stažení. Dobrovolnou tabulku pojmenuje tým `bronze_<zdroj>_<název>`. Každá tabulka ze souboru má jeden řádek na každou položku, technické sloupce podle pravidla [B2.1](#b21) a nic v ní nevynechává ani neopravuje.
+**Vysvětlení.** Tabulky GTFS se jmenují `bronze_pid_gtfs_agency`, `bronze_pid_gtfs_routes`, `bronze_pid_gtfs_route_sub_agencies` a `bronze_pid_gtfs_stops`. Ostatní soubory GTFS, například `stop_times.txt` a `trips.txt`, zůstávají jen v uloženém archivu, odkud jde tabulku kdykoli doplnit bez nového stažení. Když tým data z takového souboru potřebuje v silver, například z `trips.txt` nebo `stop_times.txt`, čte je v silver přímo z uloženého souboru, nebo si z něj napřed udělá dobrovolnou bronze tabulku. Obojí je v pořádku a bronze žádnou další tabulku nevyžaduje. Dobrovolnou tabulku pojmenuje tým `bronze_<zdroj>_<název>`. Každá tabulka ze souboru má jeden řádek na každou položku, technické sloupce podle pravidla [B2.1](#b21) a nic v ní nevynechává ani neopravuje.
 
 **Kde to je v zadání.** Kapitola Datové zdroje, část E, uvádí tabulky z denního sběru ve sloupci Výstup v silver. Soubory `agency.txt`, `routes.txt` a `stops.txt` doporučuje prezentace Guildy a squady, review 4, slide 20. Soubor `route_sub_agencies.txt` s vazbou linek na dopravce jmenuje kapitola Datové zdroje, část D, a potřebuje ho guilda Silver.
 

@@ -115,11 +115,11 @@ Které soubory z archivu `pid.gtfs` jdou do tabulek (pravidlo [B3.4](standard_br
 
 ```mermaid
 flowchart LR
-    F["pid.gtfs, archiv ZIP<br/>stahuje se dvakrát,<br/>ukládá se celý<br/>a nerozbalený<br/>Files/bronze/pid/gtfs/<br/>dt=RRRR-MM-DD/"] -- "agency.txt" --> T1["bronze_pid_gtfs_agency"]
+    F["Archiv pid.gtfs<br/>Files/bronze/pid/gtfs/<br/>dt=RRRR-MM-DD/"] -- "agency.txt" --> T1["bronze_pid_gtfs_agency"]
     F -- "routes.txt" --> T2["bronze_pid_gtfs_routes"]
     F -- "route_sub_agencies.txt" --> T3["bronze_pid_gtfs_route_sub_agencies"]
     F -- "stops.txt" --> T4["bronze_pid_gtfs_stops"]
-    F -. "stop_times.txt, trips.txt<br/>a ostatní soubory" .-> X["bez tabulky,<br/>zůstávají jen<br/>v archivu"]
+    F -. "stop_times.txt, trips.txt<br/>a ostatní soubory" .-> X["bez#160;povinné#160;tabulky,<br/>zůstávají#160;ve#160;Files,<br/>tým#160;je#160;smí#160;použít"]
     %% V1 a V2 jsou prázdné uzly, nechávají vpravo místo pro ovládací tlačítka GitHubu
     T3 ~~~ V1[" "] ~~~ V2[" "]
     style V1 fill:none,stroke:none
@@ -186,9 +186,6 @@ Licence jsou dohledané na stránkách poskytovatelů a v národním katalogu ot
 
 | Pojem | Význam |
 |---|---|
-| **API** | Rozhraní, přes které si program od cizí služby vyžádá data po internetu. |
-| **Token** | Tajný klíč, kterým se tým u API prokazuje. |
-| **Stav odpovědi** | Číslo, kterým API říká, jak volání dopadlo. Stav 200 znamená úspěch, stavy od 400 do 499 chybu v dotazu a stavy od 500 chybu na straně služby. |
 | **GTFS** | Rozšířený formát jízdních řádů. Je to archiv ZIP s textovými soubory, například s linkami, zastávkami a spoji. |
 | **GTFS Realtime** | Doplněk GTFS pro aktuální provoz. Jsou to soubory s polohami vozidel, zpožděními a hlášeními ve formátu protobuf, který se čte knihovnou. |
 | **RSS** | Kanál novinek ve formátu XML. Tady nese hlášení mimořádností a výluk. |
@@ -200,7 +197,6 @@ Licence jsou dohledané na stránkách poskytovatelů a v národním katalogu ot
 | **Python notebook** | Položka Fabricu, ve které tým píše vlastní kód v Pythonu. Myslí se notebook bez Sparku, protože Spark zadání zakazuje. |
 | **Pipeline** | Položka Fabricu, která spouští kroky za sebou, například notebook, a umí poslat upozornění, když krok selže. |
 | **Golemio** | Datová platforma Prahy, kterou provozuje Operátor ICT. Nabízí data o provozu pražské dopravy. |
-| **PID, ČSÚ** | Pražská integrovaná doprava a Český statistický úřad. |
 | **CC BY, CC0** | Běžné licence otevřených dat. CC BY dovoluje data použít, když se uvede zdroj. CC0 neklade žádné podmínky. |
 
 ## 5. Vysvětlení pravidel a kde to je v zadání

@@ -1,6 +1,6 @@
 # Standard guildy Bronze
 
-Společná pravidla guildy Lakehouse, ingest a Bronze pro semestrální projekt předmětu 4IT433 Data Engineering. Platí pro všechny týmy.
+Společná pravidla guildy Bronze pro semestrální projekt předmětu 4IT433 Data Engineering.
 
 > [!IMPORTANT]
 > Verze 2.1, 2. 12. 2026. Verze 1.0, 1.1 a 2.0 jsou NEPLATNÉ, platí jen tato verze. Proti verzi 2.0 se změnilo jen uspořádání dokumentů, pravidla jsou stejná.
@@ -8,23 +8,25 @@ Společná pravidla guildy Lakehouse, ingest a Bronze pro semestrální projekt 
 ## Bronze na jednom obrázku
 
 ```mermaid
-flowchart LR
-    subgraph Z["Zdroje"]
+flowchart TB
+    CFG["Konfigurace<br/>meta_ingest_config"]
+    subgraph N["Načítání do bronze"]
+        direction LR
         FAB[("Fabric SQL")]
         AZ[("Azure SQL")]
         API["Veřejná API"]
         OD["Otevřená data"]
+        FILES["Soubory<br/>Files/bronze/…"]
+        TAB["Tabulky<br/>bronze_…"]
+        OD -- "každý zdroj jinak,<br/>viz přehled zdrojů" --> FILES
+        API -- "každý zdroj jinak,<br/>viz přehled zdrojů" --> FILES
+        FILES -. "u GTFS povinně,<br/>jinde dobrovolně" .-> TAB
+        AZ -- "nejvýš dvakrát<br/>(podle rozpisu guildy)" --> TAB
+        FAB -- "jednou celé" --> TAB
     end
-    subgraph B["Bronze v lakehouse týmu"]
-        TAB["Tabulky bronze_…<br/>přesná kopie zdroje"]
-        FILES["Files/bronze/…<br/>stažené soubory<br/>beze změny"]
-        META["Konfigurace a log<br/>meta_ingest_config<br/>meta_ingest_log"]
-    end
-    FAB -- "jednou" --> TAB
-    AZ -- "nejvýš dvakrát" --> TAB
-    API -- "jednou, nebo denně" --> FILES
-    OD -- "GTFS dvakrát,<br/>ostatní podle přehledu" --> FILES
-    FILES -- "povinně jen GTFS" --> TAB
+    LOG["Log<br/>meta_ingest_log"]
+    CFG -. "načítání podle ní běží" .-> N
+    N -. "každé načtení zapíše jeden řádek" .-> LOG
     classDef zdroj fill:#ddf4ff,stroke:#0969da,color:#1f2328
     classDef soubory fill:#dafbe1,stroke:#1a7f37,color:#1f2328
     classDef tabulky fill:#fff1e5,stroke:#bc4c00,color:#1f2328
@@ -32,7 +34,7 @@ flowchart LR
     class FAB,AZ,API,OD zdroj
     class FILES soubory
     class TAB tabulky
-    class META technicke
+    class CFG,LOG technicke
 ```
 
 ## Co se načítá a kam
@@ -87,7 +89,7 @@ Změnu navrhne kdokoli jako Pull Request nebo issue v tomto repozitáři. O při
 
 ## Historie verzí
 
-**2.1, 2. 12. 2026.** Nové uspořádání dokumentů a diagramy. Žádné pravidlo se nezměnilo.
+**2.1, 2. 12. 2026.** Nové uspořádání dokumentů a diagramy. Žádné pravidlo se nezměnilo, u pravidla B3.4 je doplněné vysvětlení.
 
 **2.0, 2. 12. 2026. NEPLATNÁ, nahrazená verzí 2.1.** Zapracovaná rozhodnutí a doporučení vyučujících z 1. 12.
 
