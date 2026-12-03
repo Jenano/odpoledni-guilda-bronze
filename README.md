@@ -23,10 +23,14 @@ flowchart TB
         FILES -. "u GTFS povinně,<br/>jinde dobrovolně" .-> TAB
         AZ -- "nejvýš dvakrát<br/>(podle rozpisu guildy)" --> TAB
         FAB -- "jednou celé" --> TAB
+        %% P1 je prázdný uzel, drží databáze v levém sloupci vedle ostatních zdrojů
+        FAB ~~~ P1[" "] ~~~ FILES
+        AZ ~~~ P1
     end
     LOG["Log<br/>meta_ingest_log"]
     CFG -. "načítání podle ní běží" .-> N
     N -. "každé načtení zapíše jeden řádek" .-> LOG
+    style P1 fill:none,stroke:none
     classDef zdroj fill:#ddf4ff,stroke:#0969da,color:#1f2328
     classDef soubory fill:#dafbe1,stroke:#1a7f37,color:#1f2328
     classDef tabulky fill:#fff1e5,stroke:#bc4c00,color:#1f2328
