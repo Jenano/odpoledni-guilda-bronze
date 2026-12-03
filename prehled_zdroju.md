@@ -43,12 +43,6 @@ Každý řádek přehledu je jeden zdroj, který se stahuje samostatně: jedna t
 
 ### A. Fabric SQL
 
-```mermaid
-flowchart LR
-    SRC[("Fabric SQL<br/>9 tabulek")] -- "jednou celé" --> T["Tabulky v bronze<br/>bronze_cestujici<br/>bronze_revizor<br/>bronze_prepravni_kontrola<br/>a dalších 6"]
-    T -- "ověřit počet řádků a klíč" --> OFF(["čtení zdroje vypnout"])
-```
-
 Fabric SQL je první databáze dopravce. Obsahuje cestující, revizory, přepravní kontroly, pohledávky, platby, vymáhání, reklamace, vratky a podněty cestujících. Data se v ní nemění, proto se načítá jen jednou (pravidla [A2.1](#a21) až [A2.3](#a23)). Doporučený nástroj je Copy job, který tabulky zkopíruje bez psaní kódu. Cílová tabulka se jmenuje `bronze_` a název za tečkou, například `bronze_cestujici`.
 
 | Kód | Jeden řádek je | Počet řádků (orientačně) | Klíč |
@@ -67,13 +61,6 @@ Počty řádků jsou orientační a slouží k porovnání. Zadání říká, ž
 
 ### B. Azure SQL
 
-```mermaid
-flowchart LR
-    M[("Zrcadlo ve Fabricu<br/>DB_AZ_Mirrored_sqdb4it433")] -- "nejvýš dvakrát,<br/>pokaždé celá" --> T["Tabulky v bronze<br/>bronze_ticket_sale<br/>bronze_app_session<br/>bronze_app_event<br/>bronze_app_user<br/>bronze_app_campaign<br/>bronze_app_store_review"]
-    M -. "doporučeno:<br/>nejdřív soubor" .-> P["Files/bronze/azuresql/…<br/>soubor Parquet"]
-    P -.-> T
-```
-
 Azure SQL je druhá databáze dopravce. Obsahuje prodeje jízdenek a data z mobilní aplikace za období od 1. 1. do 1. 8. 2026. Načítá se nejvýš dvakrát a pokaždé celá, termíny určuje rozpis guildy (pravidla [A3.1](#a31) až [A3.3](#a33)). Rozpis guilda vydává zvlášť, protože se mění častěji než pravidla. Cílová tabulka se jmenuje stejně jako u Fabric SQL, například `bronze_ticket_sale`, a obě načtení se do ní přidají.
 
 Data se čtou ze zrcadla databáze, které vyučující připravili ve Fabricu jako položku `DB_AZ_Mirrored_sqdb4it433`. Vlastní zrcadlení si tým nezakládá, zadání ho zakazuje. Doporučený nástroj je Python notebook, protože v jednom běhu uloží soubor, postaví z něj tabulku, porovná sloupce se zdrojem (pravidlo [B4.1](standard_bronze.md#b41) ve Standardu pro bronze) a zapíše log (pravidlo [B6.1](standard_bronze.md#b61)). Postup čtení ze zrcadla guilda zatím neověřila.
@@ -90,12 +77,6 @@ Data se čtou ze zrcadla databáze, které vyučující připravili ve Fabricu j
 Velké tabulky jsou podle zadání `azuresql.app_event` s asi 2,3 miliony řádků a `azuresql.ticket_sale` s asi 1 milionem řádků (pravidlo [A3.2](#a32)).
 
 ### C. Veřejná API
-
-```mermaid
-flowchart LR
-    A["Veřejné API<br/>Open-Meteo, Nager.Date, Golemio"] -- "každá odpověď<br/>beze změny" --> F["Files/bronze/#lt;zdroj#gt;/#lt;název#gt;/<br/>dt=RRRR-MM-DD/"]
-    F -. "dobrovolně" .-> T["Tabulka<br/>bronze_#lt;zdroj#gt;_#lt;název#gt;"]
-```
 
 Veřejná API jsou cizí služby na internetu, od kterých si program data vyžádá. Doporučený nástroj je Python notebook spouštěný z pipeline, protože upozornění na selhání posílá podle zadání pipeline. Každá odpověď se uloží beze změny do složky podle kódu zdroje, například `Files/bronze/golemio/departureboards/` (pravidlo [B1.3](standard_bronze.md#b13) ve Standardu pro bronze).
 
@@ -115,16 +96,6 @@ Polohy a zpoždění vozidel jde získat buď dvojicí souborů `gtfsrt_vehicle_
 
 ### D. Otevřená data
 
-```mermaid
-flowchart LR
-    G["pid.gtfs<br/>archiv ZIP"] -- "dvakrát" --> F["Files/bronze/pid/gtfs/<br/>dt=RRRR-MM-DD/<br/>celý nerozbalený archiv"]
-    F -- "agency.txt" --> T1["bronze_pid_gtfs_agency"]
-    F -- "routes.txt" --> T2["bronze_pid_gtfs_routes"]
-    F -- "route_sub_agencies.txt" --> T3["bronze_pid_gtfs_route_sub_agencies"]
-    F -- "stops.txt" --> T4["bronze_pid_gtfs_stops"]
-    O["Ostatní otevřená data<br/>zastávky, RSS, městské části, ČSÚ"] --> F2["Files/bronze/#lt;zdroj#gt;/#lt;název#gt;/<br/>dt=RRRR-MM-DD/"]
-```
-
 Otevřená data jsou soubory, které poskytovatel nabízí volně ke stažení. Doporučený nástroj i způsob uložení jsou stejné jako u API.
 
 | Kód | Co to je | Jak často | Formát | Co stáhnout aspoň |
@@ -139,6 +110,27 @@ Otevřená data jsou soubory, které poskytovatel nabízí volně ke stažení. 
 | `csu.porkr01` | počet obyvatel po krajích | jednou | CSV | celý soubor |
 
 Zadání jmenuje ještě Roční statistiky PID. Tuto datovou sadu guilda v katalogu otevřených dat nenašla, proto v přehledu chybí.
+
+Které soubory z archivu `pid.gtfs` jdou do tabulek (pravidlo [B3.4](standard_bronze.md#b34) ve Standardu pro bronze):
+
+```mermaid
+flowchart LR
+    F["pid.gtfs, archiv ZIP<br/>stahuje se dvakrát,<br/>ukládá se celý<br/>a nerozbalený<br/>Files/bronze/pid/gtfs/<br/>dt=RRRR-MM-DD/"] -- "agency.txt" --> T1["bronze_pid_gtfs_agency"]
+    F -- "routes.txt" --> T2["bronze_pid_gtfs_routes"]
+    F -- "route_sub_agencies.txt" --> T3["bronze_pid_gtfs_route_sub_agencies"]
+    F -- "stops.txt" --> T4["bronze_pid_gtfs_stops"]
+    F -. "stop_times.txt, trips.txt<br/>a ostatní soubory" .-> X["bez tabulky,<br/>zůstávají jen<br/>v archivu"]
+    %% V1 a V2 jsou prázdné uzly, nechávají vpravo místo pro ovládací tlačítka GitHubu
+    T3 ~~~ V1[" "] ~~~ V2[" "]
+    style V1 fill:none,stroke:none
+    style V2 fill:none,stroke:none
+    classDef soubory fill:#dafbe1,stroke:#1a7f37,color:#1f2328
+    classDef tabulky fill:#fff1e5,stroke:#bc4c00,color:#1f2328
+    classDef beztabulky fill:#f6f8fa,stroke:#59636e,color:#1f2328,stroke-dasharray:4 3
+    class F soubory
+    class T1,T2,T3,T4 tabulky
+    class X beztabulky
+```
 
 ## 3. Podrobnosti k pravidlům
 

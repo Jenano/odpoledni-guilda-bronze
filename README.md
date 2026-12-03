@@ -17,7 +17,7 @@ flowchart LR
     end
     subgraph B["Bronze v lakehouse týmu"]
         TAB["Tabulky bronze_…<br/>přesná kopie zdroje"]
-        FILES["Files/bronze/…<br/>stažené soubory beze změny"]
+        FILES["Files/bronze/…<br/>stažené soubory<br/>beze změny"]
         META["Konfigurace a log<br/>meta_ingest_config<br/>meta_ingest_log"]
     end
     FAB -- "jednou" --> TAB
@@ -25,6 +25,14 @@ flowchart LR
     API -- "jednou, nebo denně" --> FILES
     OD -- "GTFS dvakrát,<br/>ostatní podle přehledu" --> FILES
     FILES -- "povinně jen GTFS" --> TAB
+    classDef zdroj fill:#ddf4ff,stroke:#0969da,color:#1f2328
+    classDef soubory fill:#dafbe1,stroke:#1a7f37,color:#1f2328
+    classDef tabulky fill:#fff1e5,stroke:#bc4c00,color:#1f2328
+    classDef technicke fill:#f6f8fa,stroke:#59636e,color:#1f2328
+    class FAB,AZ,API,OD zdroj
+    class FILES soubory
+    class TAB tabulky
+    class META technicke
 ```
 
 ## Co se načítá a kam
